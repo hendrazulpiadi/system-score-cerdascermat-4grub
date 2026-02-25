@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scoreboard Cerdas Cermat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-menu {
+            background: linear-gradient(145deg, #1e2a4a, #0f1729);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .main-menu h2 {
+            text-align: center;
+            color: #00d9ff;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .accumulated-scores {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .acc-team {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+        }
+
+        .acc-team:nth-child(1) { --team-color: #ff6b6b; }
+        .acc-team:nth-child(2) { --team-color: #4ecdc4; }
+        .acc-team:nth-child(3) { --team-color: #ffe66d; }
+        .acc-team:nth-child(4) { --team-color: #95e1d3; }
+
+        .acc-team-name {
+            color: var(--team-color);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .acc-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .acc-rebutan { color: #00ff88; }
+        .acc-tim { color: #4ecdc4; }
+        .acc-total { color: #ffe66d; font-size: 1.8rem; }
+
+        .round-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .round-btn {
+            padding: 15px 40px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .round-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .round-btn.active {
+            border-color: #00d9ff;
+            background: linear-gradient(135deg, #00d9ff, #0099cc);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+        }
+
+        .current-round {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #00d9ff;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(0, 217, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .team-card {
+            background: linear-gradient(145deg, #1e2a4a, #0f1729);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            border-color: #00d9ff;
+        }
+
+        .team-card:nth-child(1) { --team-color: #ff6b6b; }
+        .team-card:nth-child(2) { --team-color: #4ecdc4; }
+        .team-card:nth-child(3) { --team-color: #ffe66d; }
+        .team-card:nth-child(4) { --team-color: #95e1d3; }
+
+        .team-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--team-color);
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .team-name:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .team-name input {
+            background: transparent;
+            border: none;
+            color: var(--team-color);
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            width: 100%;
+            outline: none;
+        }
+
+        .score {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 0 0 20px var(--team-color);
+        }
+
+        .score.positive { color: #00ff88; }
+        .score.negative { color: #ff4757; }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-benar {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+        }
+
+        .btn-salah {
+            background: linear-gradient(135deg, #ff4757, #cc3a47);
+            color: #fff;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: #fff;
+            padding: 12px 30px;
+        }
+
+        .btn-clear-log {
+            background: linear-gradient(135deg, #666, #444);
+            color: #fff;
+            padding: 12px 30px;
+        }
+
+        .log-section {
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-section h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #00d9ff;
+        }
+
+        .log-list {
+            list-style: none;
+        }
+
+        .log-item {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .log-positive { color: #00ff88; }
+        .log-negative { color: #ff4757; }
+
+        .empty-log {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .scoreboard, .accumulated-scores {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .score {
+                font-size: 3rem;
+            }
+
+            .round-btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .scoreboard, .accumulated-scores {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 SCOREBOARD CERDAS CEMAT 🏆</h1>
+        
+        <div class="main-menu">
+            <h2>📊 SKOR AKUMULASI</h2>
+            <div class="accumulated-scores" id="accScores"></div>
+        </div>
+        
+        <div class="round-selector">
+            <button class="round-btn" id="btnRebutan" onclick="setRound('rebutan')">⚡ Babak Rebutan</button>
+            <button class="round-btn" id="btnTim" onclick="setRound('tim')">👥 Babak Tim</button>
+        </div>
+        
+        <div class="current-round" id="currentRound">Babak Rebutan</div>
+        
+        <div class="scoreboard" id="scoreboard"></div>
+        
+        <div class="controls">
+            <button class="btn btn-reset" onclick="resetCurrentRound()">🔄 Reset Babak Ini</button>
+            <button class="btn btn-clear-log" onclick="clearLog()">🗑️ Hapus Riwayat</button>
+        </div>
+        
+        <div class="log-section">
+            <h2>📋 Riwayat Perubahan</h2>
+            <ul class="log-list" id="logList"></ul>
+        </div>
+    </div>
+
+    <script>
+        const teams = ['Tim 1', 'Tim 2', 'Tim 3', 'Tim 4'];
+        let currentRound = localStorage.getItem('cc4c_round') || 'rebutan';
+        let teamNames = JSON.parse(localStorage.getItem('cc4c_names')) || [...teams];
+        let logs = JSON.parse(localStorage.getItem('cc4c_logs')) || [];
+        
+        let scoresRebutan = JSON.parse(localStorage.getItem('cc4c_scores_rebutan')) || { 0: 0, 1: 0, 2: 0, 3: 0 };
+        let scoresTim = JSON.parse(localStorage.getItem('cc4c_scores_tim')) || { 0: 0, 1: 0, 2: 0, 3: 0 };
+
+        function getCurrentScores() {
+            return currentRound === 'rebutan' ? scoresRebutan : scoresTim;
+        }
+
+        function saveData() {
+            localStorage.setItem('cc4c_round', currentRound);
+            localStorage.setItem('cc4c_scores_rebutan', JSON.stringify(scoresRebutan));
+            localStorage.setItem('cc4c_scores_tim', JSON.stringify(scoresTim));
+            localStorage.setItem('cc4c_names', JSON.stringify(teamNames));
+            localStorage.setItem('cc4c_logs', JSON.stringify(logs));
+        }
+
+        function setRound(round) {
+            if (round === currentRound) return;
+            
+            if (confirm(`Ganti ke Babak ${round === 'rebutan' ? 'Rebutan' : 'Tim'}?`)) {
+                currentRound = round;
+                
+                const now = new Date();
+                const time = now.toLocaleTimeString('id-ID');
+                logs.unshift({
+                    team: 'SYSTEM',
+                    points: `GANTI BABAK: ${round === 'rebutan' ? 'Rebutan' : 'Tim'}`,
+                    time: time
+                });
+                
+                saveData();
+                updateRoundUI();
+                renderScoreboard();
+                renderLog();
+            }
+        }
+
+        function updateRoundUI() {
+            document.getElementById('currentRound').textContent = currentRound === 'rebutan' ? '⚡ Babak Rebutan' : '👥 Babak Tim';
+            document.getElementById('btnRebutan').classList.toggle('active', currentRound === 'rebutan');
+            document.getElementById('btnTim').classList.toggle('active', currentRound === 'tim');
+        }
+
+        function renderAccumulatedScores() {
+            const container = document.getElementById('accScores');
+            container.innerHTML = '';
+            
+            teams.forEach((_, index) => {
+                const rebutan = scoresRebutan[index];
+                const tim = scoresTim[index];
+                const total = rebutan + tim;
+                
+                const div = document.createElement('div');
+                div.className = 'acc-team';
+                div.innerHTML = `
+                    <div class="acc-team-name">${teamNames[index]}</div>
+                    <div class="acc-score acc-rebutan">R: ${rebutan}</div>
+                    <div class="acc-score acc-tim">T: ${tim}</div>
+                    <div class="acc-score acc-total">Total: ${total}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderScoreboard() {
+            const container = document.getElementById('scoreboard');
+            const scores = getCurrentScores();
+            container.innerHTML = '';
+            
+            teams.forEach((_, index) => {
+                const card = document.createElement('div');
+                card.className = 'team-card';
+                card.innerHTML = `
+                    <div class="team-name" onclick="editTeamName(${index})">
+                        <span id="teamName${index}">${teamNames[index]}</span>
+                    </div>
+                    <div class="score ${scores[index] >= 0 ? 'positive' : 'negative'}" id="score${index}">
+                        ${scores[index]}
+                    </div>
+                    <div class="buttons">
+            <button class="btn btn-benar" onclick="updateScore(${index}, 50)">✅ +50</button>
+            <button class="btn btn-benar" onclick="updateScore(${index}, 100)">✅ +100</button>
+            <button class="btn btn-salah" onclick="updateScore(${index}, -50)">❌ -50</button>
+            <button class="btn btn-salah" onclick="updateScore(${index}, -100)">❌ -100</button>
+        </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderLog() {
+            const container = document.getElementById('logList');
+            if (logs.length === 0) {
+                container.innerHTML = '<li class="empty-log">Belum ada riwayat</li>';
+                return;
+            }
+            
+            container.innerHTML = logs.map(log => `
+                <li class="log-item">
+                    <span>
+                        <strong>${log.team}</strong>: 
+                        <span class="${typeof log.points === 'number' ? (log.points > 0 ? 'log-positive' : 'log-negative') : ''}">
+                            ${typeof log.points === 'number' ? (log.points > 0 ? '+' : '') : ''}${log.points}
+                        </span>
+                    </span>
+                    <span class="log-time">${log.time}</span>
+                </li>
+            `).join('');
+        }
+
+        function updateScore(teamIndex, points) {
+            if (currentRound === 'rebutan') {
+                scoresRebutan[teamIndex] += points;
+            } else {
+                scoresTim[teamIndex] += points;
+            }
+            
+            const now = new Date();
+            const time = now.toLocaleTimeString('id-ID');
+            const roundLabel = currentRound === 'rebutan' ? '[Rebutan]' : '[Tim]';
+            
+            logs.unshift({
+                team: `${roundLabel} ${teamNames[teamIndex]}`,
+                points: points,
+                time: time
+            });
+            
+            saveData();
+            renderAccumulatedScores();
+            renderScoreboard();
+            renderLog();
+        }
+
+        function editTeamName(index) {
+            const span = document.getElementById(`teamName${index}`);
+            const currentName = teamNames[index];
+            
+            span.innerHTML = `<input type="text" value="${currentName}" onblur="saveTeamName(${index}, this.value)" onkeydown="handleKeyDown(event, ${index}, this.value)" />`;
+            span.querySelector('input').focus();
+        }
+
+        function saveTeamName(index, name) {
+            teamNames[index] = name || `Tim ${index + 1}`;
+            saveData();
+            renderAccumulatedScores();
+            renderScoreboard();
+            renderLog();
+        }
+
+        function handleKeyDown(event, index, value) {
+            if (event.key === 'Enter') {
+                saveTeamName(index, value);
+            }
+        }
+
+        function resetCurrentRound() {
+            if (confirm(`Reset score babak ${currentRound === 'rebutan' ? 'Rebutan' : 'Tim'}?`)) {
+                if (currentRound === 'rebutan') {
+                    scoresRebutan = { 0: 0, 1: 0, 2: 0, 3: 0 };
+                } else {
+                    scoresTim = { 0: 0, 1: 0, 2: 0, 3: 0 };
+                }
+                
+                const now = new Date();
+                const time = now.toLocaleTimeString('id-ID');
+                logs.unshift({
+                    team: 'SYSTEM',
+                    points: `RESET BABAK ${currentRound.toUpperCase()}`,
+                    time: time
+                });
+                
+                saveData();
+                renderAccumulatedScores();
+                renderScoreboard();
+                renderLog();
+            }
+        }
+
+        function clearLog() {
+            if (confirm('Apakah Anda yakin ingin menghapus semua riwayat?')) {
+                logs = [];
+                saveData();
+                renderLog();
+            }
+        }
+
+        updateRoundUI();
+        renderAccumulatedScores();
+        renderScoreboard();
+        renderLog();
+    </script>
+</body>
+</html>
